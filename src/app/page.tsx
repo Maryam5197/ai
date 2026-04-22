@@ -1,65 +1,90 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+/* 🧠 AI LOGIC (same file) */
+function analyzeTask(text: string) {
+  text = text.toLowerCase();
+
+  let priority = "Medium";
+  let deadline: string | null = null;
+
+  if (text.includes("urgent") || text.includes("important")) {
+    priority = "High";
+  }
+
+  if (text.includes("kal")) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    deadline = d.toISOString().split("T")[0];
+  }
+
+  if (text.includes("today")) {
+    priority = "High";
+    deadline = new Date().toISOString().split("T")[0];
+  }
+
+  return {
+    id: Date.now(),
+    task: text,
+    priority,
+    deadline,
+  };
+}
 
 export default function Home() {
+  const [text, setText] = useState("");
+  const [tasks, setTasks] = useState<any[]>([]);
+
+  /* ➕ Add Task (AI processed) */
+  const addTask = () => {
+    if (!text.trim()) return;
+
+    const aiTask = analyzeTask(text);
+    setTasks([aiTask, ...tasks]);
+    setText("");
+  };
+
+  /* ❌ Delete Task */
+  const deleteTask = (id: number) => {
+    setTasks(tasks.filter((t) => t.id !== id));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div style={{ padding: 20, fontFamily: "Arial" }}>
+      <h1>🧠 AI Task Manager (Single Page)</h1>
+
+      {/* INPUT */}
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Enter task (e.g. kal assignment submit karna hai)"
+        style={{ padding: 10, width: 300 }}
+      />
+
+      <button onClick={addTask} style={{ marginLeft: 10 }}>
+        Add Task
+      </button>
+
+      {/* TASK LIST */}
+      <div style={{ marginTop: 20 }}>
+        {tasks.map((t) => (
+          <div
+            key={t.id}
+            style={{
+              padding: 10,
+              marginBottom: 10,
+              border: "1px solid #ccc",
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <h3>{t.task}</h3>
+            <p>🔥 Priority: {t.priority}</p>
+            <p>📅 Deadline: {t.deadline || "Not set"}</p>
+
+            <button onClick={() => deleteTask(t.id)}>Delete</button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
